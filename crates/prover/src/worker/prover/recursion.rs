@@ -669,6 +669,7 @@ impl<A: ArtifactClient, C: SP1ProverComponents> SP1RecursionProver<A, C> {
                     );
 
                     if wrap_prover.prover_data.recursion_vks.vk_verification()
+                        && std::env::var("SP1_REGEN_WRAP_VK").is_err()
                         && wrap_prover.verifying_key != expected_wrap_vk
                     {
                         return Err(TaskError::Fatal(anyhow::anyhow!(
