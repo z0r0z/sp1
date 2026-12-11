@@ -146,3 +146,18 @@ mod reference {
         assert_ne!(outer_perm().permute([Bls12381Fr::zero(); 3]), [Bls12381Fr::zero(); 3]);
     }
 }
+
+#[cfg(test)]
+mod vector {
+    use super::*;
+    use slop_algebra::{AbstractField, PrimeField};
+    use slop_symmetric::Permutation;
+
+    /// the known answer the Go circuit test (gnark-ffi poseidon2_test.go) checks: the permutation of [0, 0, 0]
+    #[test]
+    fn print_zero_vector() {
+        for x in outer_perm().permute([Bls12381Fr::zero(); 3]) {
+            println!("KAT 0x{:0>64}", x.as_canonical_biguint().to_str_radix(16));
+        }
+    }
+}
