@@ -6,7 +6,6 @@ import (
 	"math/big"
 
 	groth16 "github.com/consensys/gnark/backend/groth16"
-	groth16_bn254 "github.com/consensys/gnark/backend/groth16/bn254"
 	plonk "github.com/consensys/gnark/backend/plonk"
 	plonk_bn254 "github.com/consensys/gnark/backend/plonk/bn254"
 	"github.com/consensys/gnark/frontend"
@@ -72,10 +71,7 @@ func NewSP1Groth16Proof(proof *groth16.Proof, witnessInput WitnessInput) Proof {
 	publicInputs[3] = witnessInput.VkRoot
 	publicInputs[4] = witnessInput.ProofNonce
 
-	// Cast groth16 proof into groth16_bn254 proof so we can call MarshalSolidity.
-	p := (*proof).(*groth16_bn254.Proof)
-
-	encodedProof := p.MarshalSolidity()
+	encodedProof := proofBytes
 
 	var encodedProofBuf bytes.Buffer
 	writeUint256(&encodedProofBuf, parseBig(witnessInput.ExitCode))

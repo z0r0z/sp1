@@ -26,11 +26,9 @@ import (
 
 	"github.com/consensys/gnark-crypto/ecc"
 	"github.com/consensys/gnark/backend/groth16"
-	"github.com/consensys/gnark/backend/plonk"
 	"github.com/consensys/gnark/frontend"
 	"github.com/consensys/gnark/frontend/cs/r1cs"
-	"github.com/consensys/gnark/frontend/cs/scs"
-	"github.com/consensys/gnark/test/unsafekzg"
+	"github.com/consensys/gnark/test"
 	"github.com/succinctlabs/sp1-recursion-gnark/sp1"
 	"github.com/succinctlabs/sp1-recursion-gnark/sp1/koalabear"
 	"github.com/succinctlabs/sp1-recursion-gnark/sp1/poseidon2"
@@ -211,35 +209,15 @@ func TestMain() error {
 		return err
 	}
 
-	// Compile the circuit.
+	// Compile the circuit over BLS12-381 and check the witness satisfies it.
 	circuit := sp1.NewCircuit(inputs)
-	scs, err := frontend.Compile(ecc.BN254.ScalarField(), scs.NewBuilder, &circuit)
+	cs, err := frontend.Compile(ecc.BLS12_381.ScalarField(), r1cs.NewBuilder, &circuit)
 	if err != nil {
 		return err
 	}
-	fmt.Println("[sp1] gnark verifier constraints:", scs.GetNbConstraints())
-
-	// Run the dummy setup.
-	srs, srsLagrange, err := unsafekzg.NewSRS(scs)
-	if err != nil {
-		return err
-	}
-	var pk plonk.ProvingKey
-	pk, _, err = plonk.Setup(scs, srs, srsLagrange)
-	if err != nil {
-		return err
-	}
-
-	// Generate witness.
+	fmt.Println("[sp1] gnark verifier constraints (R1CS, BLS12-381):", cs.GetNbConstraints())
 	assignment := sp1.NewCircuit(inputs)
-	witness, err := frontend.NewWitness(&assignment, ecc.BN254.ScalarField())
-	if err != nil {
-		return err
-	}
-
-	// Generate the proof.
-	_, err = plonk.Prove(scs, pk, witness)
-	if err != nil {
+	if err := test.IsSolved(&circuit, &assignment, ecc.BLS12_381.ScalarField()); err != nil {
 		return err
 	}
 

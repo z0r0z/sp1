@@ -197,16 +197,7 @@ func BuildPlonk(dataDir string) {
 	// Create the build directory.
 	os.MkdirAll(dataDir, 0755)
 
-	// Write the solidity verifier.
-	solidityVerifierFile, err := os.Create(dataDir + "/" + plonkVerifierContractPath)
-	if err != nil {
-		panic(err)
-	}
-	vk.ExportSolidity(solidityVerifierFile)
-
-	// Modify the solidity verifier.
-	modifyPlonkVerifier(solidityVerifierFile)
-	defer solidityVerifierFile.Close()
+	// No Solidity verifier on BLS12-381: the proof is checked off chain (and by Praxis).
 
 	// Write the R1CS.
 	scsFile, err := os.Create(dataDir + "/" + plonkCircuitPath)
@@ -268,7 +259,7 @@ func BuildGroth16(dataDir string) {
 	circuit := NewCircuit(witnessInput)
 
 	// Compile the circuit.
-	r1cs, err := frontend.Compile(ecc.BN254.ScalarField(), r1cs.NewBuilder, &circuit)
+	r1cs, err := frontend.Compile(ecc.BLS12_381.ScalarField(), r1cs.NewBuilder, &circuit)
 	if err != nil {
 		panic(err)
 	}
@@ -281,7 +272,7 @@ func BuildGroth16(dataDir string) {
 
 	// Generate proof.
 	assignment := NewCircuit(witnessInput)
-	witness, err := frontend.NewWitness(&assignment, ecc.BN254.ScalarField())
+	witness, err := frontend.NewWitness(&assignment, ecc.BLS12_381.ScalarField())
 	if err != nil {
 		panic(err)
 	}
