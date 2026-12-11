@@ -44,6 +44,8 @@ members = [
   "slop/crates/basefold-prover",
   "slop/crates/basefold",
   "slop/crates/bn254",
+    "slop/crates/bls12-381",
+    "slop/crates/p3-bls12-381-fr",
   "slop/crates/challenger",
   "slop/crates/commit",
   "slop/crates/dft",
@@ -155,6 +157,7 @@ sp1-gpu-zerocheck = { version = "6.2.4", path = "sp1-gpu/crates/zerocheck" }
 p3-air = "=0.4.3-succinct"
 p3-baby-bear = "=0.4.3-succinct"
 p3-bn254-fr = "=0.4.3-succinct"
+p3-bls12-381-fr = { path = "slop/crates/p3-bls12-381-fr" }
 p3-challenger = "=0.4.3-succinct"
 p3-commit = "=0.4.3-succinct"
 p3-dft = "=0.4.3-succinct"
@@ -177,6 +180,7 @@ slop-baby-bear = { version = "6.2.4", path = "./slop/crates/baby-bear" }
 slop-basefold = { version = "6.2.4", path = "./slop/crates/basefold" }
 slop-basefold-prover = { version = "6.2.4", path = "./slop/crates/basefold-prover" }
 slop-bn254 = { version = "6.2.4", path = "./slop/crates/bn254" }
+slop-bls12-381 = { version = "6.2.4", path = "./slop/crates/bls12-381" }
 slop-challenger = { version = "6.2.4", path = "./slop/crates/challenger" }
 slop-commit = { version = "6.2.4", path = "./slop/crates/commit" }
 slop-dft = { version = "6.2.4", path = "./slop/crates/dft" }

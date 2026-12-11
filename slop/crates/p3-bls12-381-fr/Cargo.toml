@@ -19,5 +19,3 @@ zkhash = "0.2.0"
 p3-field-testing = "=0.4.3-succinct"
 num-traits = "0.2"
 serde_json = "1"
-
-[workspace]

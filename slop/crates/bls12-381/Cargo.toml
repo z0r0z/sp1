@@ -1,0 +1,25 @@
+[package]
+name = "slop-bls12-381"
+description = "BLS12-381 scalar field with Poseidon2 for outer proving in SLOP"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+p3-bls12-381-fr = { path = "../p3-bls12-381-fr" }
+slop-challenger = { workspace = true }
+slop-algebra = { workspace = true }
+slop-poseidon2 = { workspace = true}
+slop-symmetric = { workspace = true }
+serde = { workspace = true }
+
+
+ff = { version = "0.13", features = ["derive", "derive_bits"] }
+
+
+[dev-dependencies]
+zkhash = "0.2.0"
