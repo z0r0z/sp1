@@ -480,6 +480,18 @@ mod tests {
         let proof_time = time.elapsed();
         tracing::info!("proof time: {:?}", proof_time);
 
+        // Keep the proof for tools outside this test (SP1_DUMP_GROTH16_PROOF=path)
+        if let Ok(path) = std::env::var("SP1_DUMP_GROTH16_PROOF") {
+            let g = proof.proof.clone().try_as_groth_16().expect("a Groth16 proof");
+            let body = format!(
+                "{{\"public_inputs\":[{}],\"raw_proof\":\"{}\",\"groth16_vkey_hash\":\"{}\"}}",
+                g.public_inputs.iter().map(|x| format!("\"{x}\"")).collect::<Vec<_>>().join(","),
+                g.raw_proof,
+                g.groth16_vkey_hash.iter().map(|b| format!("{b:02x}")).collect::<String>()
+            );
+            std::fs::write(path, body).unwrap();
+        }
+
         // Verify the proof
         tokio::task::spawn_blocking(move || client.verify(&vk, &proof.proof).unwrap())
             .await
