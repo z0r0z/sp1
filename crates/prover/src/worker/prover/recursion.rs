@@ -668,8 +668,18 @@ impl<A: ArtifactClient, C: SP1ProverComponents> SP1RecursionProver<A, C> {
                         wrap_prover_init.shrink_shape.clone(),
                     );
 
+                    // The pin check is off only for this exact value (any other value, or none, keeps it): regenerating the
+                    // pinned wrap vk changes the wrap circuit, which the Groth16 setup and its ceremony are bound to.
+                    let regen = std::env::var("SP1_REGEN_WRAP_VK").as_deref()
+                        == Ok("regenerate-the-pinned-wrap-vk");
+                    if regen && wrap_prover.verifying_key != expected_wrap_vk {
+                        eprintln!(
+                            "WARNING: SP1_REGEN_WRAP_VK is set: the wrap vk does NOT match the pinned wrap_vk.bin and the \
+                             check is skipped. Proofs made now do not match the frozen wrap circuit or its Groth16 keys."
+                        );
+                    }
                     if wrap_prover.prover_data.recursion_vks.vk_verification()
-                        && std::env::var("SP1_REGEN_WRAP_VK").is_err()
+                        && !regen
                         && wrap_prover.verifying_key != expected_wrap_vk
                     {
                         return Err(TaskError::Fatal(anyhow::anyhow!(
